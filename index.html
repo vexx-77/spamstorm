@@ -1,3 +1,9 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0e1428">
 <title>Спам-Шторм</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -228,7 +234,6 @@ body.layout .actbtn,body.layout .skb{outline:2px dashed var(--amber);outline-off
       <div class="srow"><label>Качество эффектов</label><button class="tog" id="tGfx">высокое</button></div>
       <div class="srow"><label>Разрешение</label><button class="tog" id="tRes">чёткое</button></div>
       <div class="srow"><label>Лимит FPS</label><button class="tog" id="tCap">нет</button></div>
-      <div class="srow"><label>Счётчик FPS</label><button class="tog" id="tFps">выкл</button></div>
     </div>
     <div class="btns foot">
       <button class="btn" id="bLayout">Расставить кнопки</button>
@@ -1197,7 +1202,7 @@ function tap(el,fn){el.addEventListener('pointerdown',e=>{if(state!=='play')retu
 tap($('pauseBtn'),openPause);tap($('ultBtn'),fireUlt);tap($('sumBtn'),summonBoss);
 let setBack='menu';
 function renderSettings(){$('sMusic').value=Math.round(S.set.music*100);$('sSfx').value=Math.round(S.set.sfx*100);$('sBs').value=Math.round(S.set.bs*100);
-  const t=(id,on,a,b)=>{const el=$(id);el.classList.toggle('on',on);el.textContent=on?a:b};t('tShake',S.set.shake,'вкл','выкл');t('tNums',S.set.nums,'вкл','выкл');t('tMap',true,S.set.mapLeft?'слева':'справа','');t('tGfx',S.set.gfx>0,['низкое','среднее','высокое'][S.set.gfx],'низкое');t('tRes',S.set.res>0,['экономное','среднее','чёткое'][S.set.res],'экономное');t('tCap',S.set.cap>0,S.set.cap?S.set.cap+'':'нет','нет');t('tFps',S.set.fps,'вкл','выкл')}
+  const t=(id,on,a,b)=>{const el=$(id);el.classList.toggle('on',on);el.textContent=on?a:b};t('tShake',S.set.shake,'вкл','выкл');t('tNums',S.set.nums,'вкл','выкл');t('tMap',true,S.set.mapLeft?'слева':'справа','');t('tGfx',S.set.gfx>0,['низкое','среднее','высокое'][S.set.gfx],'низкое');t('tRes',S.set.res>0,['экономное','среднее','чёткое'][S.set.res],'экономное');t('tCap',S.set.cap>0,S.set.cap?S.set.cap+'':'нет','нет')}
 function openSettings(from){setBack=from;renderSettings();show('settings')}
 $('bSet').onclick=()=>openSettings('menu');$('bSet2').onclick=()=>openSettings('pause');
 $('bSetBack').onclick=()=>{persist();if(setBack==='pause'){state='pause';show('pause')}else toMenu()};
@@ -1205,7 +1210,7 @@ $('sMusic').oninput=e=>{S.set.music=e.target.value/100;audioInit();applyVol()};
 $('sSfx').oninput=e=>{S.set.sfx=e.target.value/100;audioInit();applyVol();SFX.coin()};
 $('sBs').oninput=e=>{S.set.bs=e.target.value/100;applyLayout()};
 $('tShake').onclick=()=>{S.set.shake=!S.set.shake;renderSettings()};$('tNums').onclick=()=>{S.set.nums=!S.set.nums;renderSettings()};$('tMap').onclick=()=>{S.set.mapLeft=!S.set.mapLeft;renderSettings()};
-$('tGfx').onclick=()=>{S.set.gfx=(S.set.gfx+2)%3;renderSettings()};$('tRes').onclick=()=>{S.set.res=(S.set.res+2)%3;resize();renderSettings()};$('tCap').onclick=()=>{S.set.cap=S.set.cap===0?60:S.set.cap===60?30:0;renderSettings()};$('tFps').onclick=()=>{S.set.fps=!S.set.fps;renderSettings()};
+$('tGfx').onclick=()=>{S.set.gfx=(S.set.gfx+2)%3;renderSettings()};$('tRes').onclick=()=>{S.set.res=(S.set.res+2)%3;resize();renderSettings()};$('tCap').onclick=()=>{S.set.cap=S.set.cap===0?60:S.set.cap===60?30:0;renderSettings()};
 $('bHelp').onclick=()=>show('help');$('bHelpBack').onclick=toMenu;
 /* button layout editor: drag any action button, positions saved as % of screen */
 const LAY=['ultBtn','skills','sumBtn','pauseBtn'];
@@ -1428,8 +1433,6 @@ let last=performance.now();
 let fpsN=0,fpsT=0,fpsV=0;
 function frame(now){if(S.set.cap&&now-last<1000/S.set.cap-2){requestAnimationFrame(frame);return}const dt=Math.min(.05,(now-last)/1000);last=now;
   try{if(state==='play'&&G)update(dt);render(dt);
-    fpsN++;fpsT+=dt;if(fpsT>=.5){fpsV=Math.round(fpsN/fpsT);fpsN=0;fpsT=0}
-    if(S.set.fps){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.font='700 11px "JetBrains Mono",monospace';ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(W-62,H-24,56,18);ctx.fillStyle=fpsV>=50?'#7dffb2':fpsV>=30?'#ffe066':'#ff4d6d';ctx.fillText(fpsV+' FPS',W-10,H-9);ctx.textBaseline='middle';ctx.textAlign='center'}
   }catch(err){console.error(err)}
   requestAnimationFrame(frame)}
 renderMenu();show('menu');requestAnimationFrame(frame);
