@@ -369,7 +369,8 @@ const perm=id=>S.perm[id]||0;
 
 /* ---------- AUDIO ---------- */
 let AC=null,sfxBus=null,musBus=null,musLP=null,NB=null;
-function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();
+function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{const AX=window.AudioContext||window.webkitAudioContext;try{AC=new AX({latencyHint:'balanced'})}catch(e){AC=new AX()}
+  AC.onstatechange=()=>{if(AC.state!=='running'&&!document.hidden)setTimeout(()=>{try{AC.resume()}catch(e){}},50)};
   const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;comp.connect(AC.destination);
   sfxBus=AC.createGain();sfxBus.connect(comp);musLP=AC.createBiquadFilter();musLP.type='lowpass';musLP.frequency.value=12000;musBus=AC.createGain();musLP.connect(musBus);musBus.connect(comp);
   NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -377,15 +378,16 @@ function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=
 function applyVol(){if(!AC)return;sfxBus.gain.value=S.set.sfx*.4;musBus.gain.value=S.set.music*.32}
 const sndT={};
 function gate(key,gap){if(!key)return true;const n=AC.currentTime;if(sndT[key]&&n-sndT[key]<gap)return false;sndT[key]=n;return true}
-function tone(f,dur,o={}){if(!AC||!S.set.sfx||!gate(o.key,o.gap||0))return;const t=AC.currentTime+(o.delay||0);
+let VC=0;const VMAX=22;
+function tone(f,dur,o={}){if(!AC||!S.set.sfx||AC.state!=='running'||VC>=VMAX||!gate(o.key,o.gap||0))return;const t=AC.currentTime+(o.delay||0);
   if(!isFinite(f))return;const osc=AC.createOscillator(),g=AC.createGain();osc.type=o.type||'triangle';osc.frequency.setValueAtTime(f,t);if(o.slide)osc.frequency.exponentialRampToValueAtTime(Math.max(30,f+o.slide),t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol||.2,t+(o.att||.004));g.gain.exponentialRampToValueAtTime(.0008,t+dur);
   let n=osc;if(o.lp){const f2=AC.createBiquadFilter();f2.type='lowpass';f2.frequency.value=o.lp;osc.connect(f2);n=f2}
-  n.connect(g);g.connect(sfxBus);osc.start(t);osc.stop(t+dur+.03)}
+  n.connect(g);g.connect(sfxBus);VC++;osc.onended=()=>{VC--;try{g.disconnect()}catch(e){}};osc.start(t);osc.stop(t+dur+.03)}
 function beep(f,dur,type,vol,slide,key,gap){tone(f,dur,{type,vol:(vol||.2)*.6,slide,key,gap,lp:3000})}
-function nz(dur,o={}){if(!AC||!S.set.sfx||!gate(o.key,o.gap||0))return;const t=AC.currentTime+(o.delay||0);
+function nz(dur,o={}){if(!AC||!S.set.sfx||AC.state!=='running'||VC>=VMAX||!gate(o.key,o.gap||0))return;const t=AC.currentTime+(o.delay||0);
   const src=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();src.buffer=NB;f.type=o.hp?'highpass':'lowpass';f.frequency.value=o.hp||o.lp||8000;
-  g.gain.setValueAtTime(o.vol||.2,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);src.connect(f);f.connect(g);g.connect(sfxBus);src.start(t,Math.random()*.5);src.stop(t+dur+.02)}
+  g.gain.setValueAtTime(o.vol||.2,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);src.connect(f);f.connect(g);g.connect(sfxBus);VC++;src.onended=()=>{VC--;try{g.disconnect()}catch(e){}};src.start(t,Math.random()*.5);src.stop(t+dur+.02)}
 const PENT=[0,3,5,7,10];
 const SFX={
   shoot:()=>tone(1500,.05,{type:'square',vol:.035,slide:-900,lp:3500,key:'sh',gap:.045}),
@@ -415,9 +417,9 @@ function mnote(f,t,dur,type,vol,lp){const o=AC.createOscillator(),g=AC.createGai
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(fl);fl.connect(g);g.connect(musLP);o.start(t);o.stop(t+dur+.05)}
 function mkick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(musLP);o.start(t);o.stop(t+.22)}
 function mhat(t,v,len){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+(len||.04));s.connect(f);f.connect(g);g.connect(musLP);s.start(t,Math.random()*.5);s.stop(t+.15)}
-function schedMusic(){if(!AC)return;
+function schedMusic(){if(!AC||AC.state!=='running')return;
   const muff=state==='pause'||state==='levelup'||(G&&G.od>0);musLP.frequency.setTargetAtTime(muff?700:12000,AC.currentTime,.15);
-  const spb=60/112/4;if(MUS.next<AC.currentTime-.05)MUS.next=AC.currentTime+.05;while(MUS.next<AC.currentTime+.5){if(S.set.music>0&&!document.hidden)playStep(MUS.step,MUS.next,spb);MUS.next+=spb;MUS.step=(MUS.step+1)%64}}
+  const spb=60/112/4;if(MUS.next<AC.currentTime-.05){const spb0=60/112/4;while(MUS.next<AC.currentTime+.05){MUS.next+=spb0;MUS.step=(MUS.step+1)%64}}while(MUS.next<AC.currentTime+.6){if(S.set.music>0&&!document.hidden)playStep(MUS.step,MUS.next,spb);MUS.next+=spb;MUS.step=(MUS.step+1)%64}}
 function playStep(s,t,spb){
   const bar=Math.floor(s/16),st=s%16,ch=PROG[bar],inGame=state==='play'||state==='levelup'||state==='pause';
   const intense=inGame&&G&&(G.main||G.minis.length);
@@ -1308,7 +1310,8 @@ $('bLayoutReset').onclick=()=>{S.set.layout={};applyLayout();persist();toastMsg(
 applyLayout();
 addEventListener('pointerdown',()=>audioInit(),{once:true});
 
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='play')openPause();else bankRun()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='play')openPause();else bankRun()}else if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}}});
+addEventListener('pointerdown',()=>{if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}}},{capture:true,passive:true});
 addEventListener('pagehide',()=>bankRun());addEventListener('beforeunload',()=>bankRun());
 
 /* ---------- RENDER ---------- */
