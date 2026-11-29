@@ -52,7 +52,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #ultBtn span{position:relative}
 #ultBtn.ready{border:2px solid var(--amber);color:var(--amber);animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 22px var(--amber)}}
-#skills{position:fixed;left:calc(max(12px,env(safe-area-inset-left,0px)) + 86px*var(--bs));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;gap:8px;pointer-events:none}
+#skills{pointer-events:none}
+#skills .skb{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+#sk0{left:calc(max(12px,env(safe-area-inset-left,0px)) + 86px*var(--bs))}#sk1{left:calc(max(12px,env(safe-area-inset-left,0px)) + 148px*var(--bs))}#sk2{left:calc(max(12px,env(safe-area-inset-left,0px)) + 210px*var(--bs))}
 .skb{position:relative;pointer-events:auto;width:calc(54px*var(--bs));height:calc(54px*var(--bs));border-radius:14px;border:1px solid #ffffff2a;background:#0b1022d0;color:var(--ink);font:800 16px var(--display);overflow:hidden;padding:0;touch-action:manipulation;cursor:pointer;display:grid;place-items:center}
 .skb i{position:absolute;left:0;right:0;bottom:0;background:#00000099;height:0}
 .skb b{position:relative;font-size:16px}
@@ -132,6 +134,9 @@ h2{font-family:var(--display);font-weight:800;font-size:22px;margin:0;text-wrap:
 .prof .stat b{font-size:15px}
 @media (max-width:420px){.prof{grid-template-columns:repeat(2,1fr)}}
 .set{display:flex;flex-direction:column;gap:10px}
+.bindtabs{display:flex;gap:8px;margin:4px 0 8px}.bindtabs .tog{flex:1;opacity:.6}.bindtabs .tog.on{opacity:1;border-color:var(--amber);color:var(--amber)}
+.bk{min-width:92px;font-family:var(--mono)}.bk.wait{border-color:var(--amber);color:var(--amber);animation:caret .8s step-end infinite}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 .lvpick{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .lvb{appearance:none;border:1px solid #ffffff1c;background:var(--panel);color:var(--ink);border-radius:12px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:var(--mono)}
 .lvb b{font-size:16px}.lvb small{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -199,7 +204,7 @@ body.layout .actbtn,body.layout .skb{outline:2px dashed var(--amber);outline-off
 <div id="combo"></div>
 <div id="bossbar" hidden><span id="bossname">БОСС</span><div class="b"><i id="bossfill"></i></div></div>
 <button class="actbtn" id="ultBtn" hidden aria-label="Ульта"><i id="ultfill"></i><span id="ulttxt">нет<br>ульты</span></button>
-<div id="skills" hidden></div>
+<div id="skills" hidden><button class="skb" id="sk0" type="button" hidden></button><button class="skb" id="sk1" type="button" hidden></button><button class="skb" id="sk2" type="button" hidden></button></div>
 <button class="actbtn" id="sumBtn" hidden disabled>Призвать босса</button>
 <button class="actbtn" id="pauseBtn" hidden aria-label="Пауза">II</button>
 
@@ -241,10 +246,21 @@ body.layout .actbtn,body.layout .skb{outline:2px dashed var(--amber);outline-off
       <div class="srow"><label>Лимит FPS</label><button class="tog" id="tCap">нет</button></div>
     </div>
     <div class="btns foot">
+      <button class="btn" id="bBinds">Управление (клавиши, геймпад)</button>
       <button class="btn" id="bLayout">Расставить кнопки</button>
       <button class="btn ghost" id="bLayoutReset">Сбросить расстановку</button>
       <button class="btn ghost" id="bSetBack">Назад</button>
     </div>
+  </div>
+</div>
+
+<div class="screen" id="binds" hidden>
+  <div class="box">
+    <h2>Управление</h2>
+    <div class="bindtabs"><button class="tog on" id="btKb">Клавиатура</button><button class="tog" id="btPad">Геймпад</button></div>
+    <p class="sub" id="bindHint">Нажми на действие, затем нужную клавишу</p>
+    <div class="set" id="bindList"></div>
+    <div class="btns foot"><button class="btn ghost" id="bBindDef">По умолчанию</button><button class="btn ghost" id="bBindBack">Назад</button></div>
   </div>
 </div>
 
@@ -575,19 +591,58 @@ const ACH=[
 
 /* ---------- INPUT ---------- */
 const keys={};
-addEventListener('keydown',e=>{keys[e.code]=true;
+const ACTS=[['up','Вверх'],['down','Вниз'],['left','Влево'],['right','Вправо'],['sk1','Навык 1'],['sk2','Навык 2'],['sk3','Навык 3'],['ult','Ульта'],['boss','Призвать босса'],['pause','Пауза']];
+const KB_DEF={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',sk1:'KeyQ',sk2:'KeyE',sk3:'KeyR',ult:'Space',boss:'KeyB',pause:'KeyP'};
+const PB_DEF={up:12,down:13,left:14,right:15,sk1:2,sk2:3,sk3:1,ult:0,boss:4,pause:9};
+let KB={...KB_DEF},PB={...PB_DEF};
+try{if(S.set.kb)KB={...KB_DEF,...S.set.kb};if(S.set.pad)PB={...PB_DEF,...S.set.pad}}catch(e){}
+function keyName(c){if(!c)return'—';if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Digit'))return c.slice(5);return({Space:'Пробел',ShiftLeft:'LShift',ShiftRight:'RShift',ControlLeft:'LCtrl',ControlRight:'RCtrl',AltLeft:'LAlt',AltRight:'RAlt',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Enter:'Enter',Tab:'Tab',Escape:'Esc',Backspace:'⌫'})[c]||c.replace('Numpad','Num')}
+let rebind=null;
+addEventListener('keydown',e=>{
+  if(rebind&&rebind.kind==='kb'){e.preventDefault();if(e.code!=='Escape'){for(const a in KB)if(KB[a]===e.code&&a!==rebind.a)KB[a]=KB[rebind.a];KB[rebind.a]=e.code;S.set.kb={...KB};persist()}rebind=null;renderBinds();return}
+  keys[e.code]=true;
   if(state==='play'){
-    if(e.code==='KeyP'||e.code==='Escape')openPause();
-    else if(e.code==='Space'){e.preventDefault();fireUlt()}
-    else if(e.code==='KeyB')summonBoss();
-    else if(e.code==='KeyQ')useSkill(0);else if(e.code==='KeyE')useSkill(1);else if(e.code==='KeyR')useSkill(2);
+    if(e.code===KB.pause||e.code==='Escape')openPause();
+    else if(e.code===KB.ult){e.preventDefault();fireUlt()}
+    else if(e.code===KB.boss)summonBoss();
+    else if(e.code===KB.sk1)useSkill(0);else if(e.code===KB.sk2)useSkill(1);else if(e.code===KB.sk3)useSkill(2);
   }
-  else if(state==='pause'&&(e.code==='KeyP'||e.code==='Escape'))resume();
+  else if(state==='pause'&&(e.code===KB.pause||e.code==='Escape'))resume();
   else if(state==='levelup'){const n=+e.key;if(n>=1&&n<=3){const c=$('luCards').querySelectorAll('button.card')[n-1];if(c)c.click()}}
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
 const joy={on:false,id:null,ox:0,oy:0,x:0,y:0};
-cv.addEventListener('pointerdown',e=>{if(state!=='play'||joy.on)return;e.preventDefault();joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=e.clientX;joy.oy=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+const pad={idx:-1,type:'xbox',ax:0,ay:0,u:0,d:0,l:0,r:0,prev:[],last:0,navT:0};
+const PADN={xbox:['A','B','X','Y','LB','RB','LT','RT','View','Menu','LS','RS','D↑','D↓','D←','D→','Xbox'],ps:['✕','○','□','△','L1','R1','L2','R2','Share','Options','L3','R3','D↑','D↓','D←','D→','PS']};
+function padType(id){id=id.toLowerCase();if(/054c|playstation|dualshock|dualsense|wireless controller|ps[345]/.test(id))return'ps';return'xbox'}
+function padName(i){return i==null?'—':(PADN[pad.type][i]||('B'+i))}
+const padOn=()=>pad.idx>=0&&performance.now()-pad.last<20000;
+addEventListener('gamepadconnected',e=>{pad.idx=e.gamepad.index;pad.type=padType(e.gamepad.id);pad.last=performance.now();toastMsg('ГЕЙМПАД',(pad.type==='ps'?'PlayStation':'Xbox')+' подключён');if(G)buildSkillBar();renderBinds()});
+addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===pad.idx){pad.idx=-1;pad.ax=pad.ay=0;pad.u=pad.d=pad.l=pad.r=0;toastMsg('ГЕЙМПАД','Отключён');if(G)buildSkillBar()}});
+function padRumble(ms,str){try{const gp=navigator.getGamepads()[pad.idx];const va=gp&&gp.vibrationActuator;if(va&&va.playEffect)va.playEffect('dual-rumble',{duration:ms,strongMagnitude:str,weakMagnitude:str*.6})}catch(e){}}
+function navFocus(dx,dy){const scr=screens.map(id=>$(id)).find(el=>!el.hidden);const root=scr||document;const els=[...root.querySelectorAll('button,input[type=range]')].filter(b=>b.offsetParent&&!b.disabled&&b.getBoundingClientRect().width>0);if(!els.length)return;
+  let cur=document.activeElement;if(!els.includes(cur)){els[0].focus();return}const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+  for(const b of els){if(b===cur)continue;const r=b.getBoundingClientRect(),bx=r.left+r.width/2,by=r.top+r.height/2,vx=bx-ax,vy=by-ay,along=vx*dx+vy*dy;if(along<=4)continue;const side=Math.abs(vx*dy-vy*dx);const sc=along+side*2.5;if(sc<bs){bs=sc;best=b}}
+  if(best){best.focus();best.scrollIntoView({block:'nearest'})}}
+function pollPad(){if(!navigator.getGamepads)return;const gps=navigator.getGamepads();let gp=pad.idx>=0?gps[pad.idx]:null;
+  if(!gp)for(const g of gps)if(g&&g.connected){gp=g;pad.idx=g.index;pad.type=padType(g.id);break}
+  if(!gp)return;const B=gp.buttons.map(b=>b&&(b.pressed||b.value>.5)),pr=pad.prev;let any=false;
+  const ax=gp.axes[0]||0,ay=gp.axes[1]||0,dz=.22;pad.ax=Math.abs(ax)>dz||Math.abs(ay)>dz?ax:0;pad.ay=Math.abs(ax)>dz||Math.abs(ay)>dz?ay:0;
+  pad.u=B[PB.up];pad.d=B[PB.down];pad.l=B[PB.left];pad.r=B[PB.right];
+  for(let i=0;i<B.length;i++)if(B[i]&&!pr[i]){any=true;onPadBtn(i)}
+  if(any||pad.ax||pad.ay){const was=padOn();pad.last=performance.now();if(!was&&G)buildSkillBar()}
+  if(state!=='play'&&state!=='layout'){const t=performance.now();const nx=pad.ax>.6||B[15]?1:pad.ax<-.6||B[14]?-1:0,ny=pad.ay>.6||B[13]?1:pad.ay<-.6||B[12]?-1:0;
+    if(nx||ny){if(t>pad.navT){navFocus(nx,ny);pad.navT=t+(pad.held?140:300);pad.held=1}}else pad.held=0;
+    const ae=document.activeElement;if(ae&&ae.type==='range'&&nx&&t>pad.navT-120){}}
+  pad.prev=B}
+function onPadBtn(i){
+  if(rebind&&rebind.kind==='pad'){for(const a in PB)if(PB[a]===i&&a!==rebind.a)PB[a]=PB[rebind.a];PB[rebind.a]=i;S.set.pad={...PB};persist();rebind=null;renderBinds();return}
+  if(state==='play'){if(i===PB.pause)openPause();else if(i===PB.ult)fireUlt();else if(i===PB.boss)summonBoss();else if(i===PB.sk1)useSkill(0);else if(i===PB.sk2)useSkill(1);else if(i===PB.sk3)useSkill(2);return}
+  if(state==='pause'&&i===PB.pause){resume();return}
+  if(i===0){const ae=document.activeElement;if(ae&&ae.tagName==='BUTTON'&&ae.offsetParent){ae.click()}else navFocus(0,1)}
+  else if(i===1){if(state==='pause')resume();else{const vis=screens.find(id=>!$(id).hidden);const back={shop:'bShopBack',achs:'bAchBack',help:'bHelpBack',settings:'bSetBack',binds:'bBindBack'}[vis];if(back)$(back).click()}}
+}
+cv.addEventListener('pointerdown',e=>{pad.last=0;if(state!=='play'||joy.on)return;e.preventDefault();joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=e.clientX;joy.oy=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(joy.on&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}});
 const joyEnd=e=>{if(e.pointerId===joy.id){joy.on=false;joy.id=null}};
 cv.addEventListener('pointerup',joyEnd);cv.addEventListener('pointercancel',joyEnd);
@@ -800,7 +855,7 @@ function dropGem(x,y,v){
   G.gems.push({x,y,v,m:false,sp:0,age:0});
 }
 function heal(amt,quiet){const P=G.p;const room=P.maxHp-P.hp;if(amt<=room)P.hp+=amt;else{P.hp=P.maxHp;P.oh=Math.min(P.maxHp*.4,P.oh+(amt-room))}}
-function hurtPlayer(d,raw){
+function hurtPlayer(d,raw){if(padOn()&&!(G.p.inv>0))padRumble(120,.5);
   const P=G.p;if(G.over||G.redWave)return;
   if(!raw){if(P.inv>0)return;if(G.ct&&G.ct.k==='nohit'&&!P.shields)G.ct.fail=1;
     if(P.shields>0){P.shields--;P.inv=.4;G.fx.push({k:'wave',x:P.x,y:P.y,R:60,t:0,d:.3,col:'#4fd1ff'});SFX.shield();return}
@@ -1000,7 +1055,8 @@ function updateUlt(dt){
 /* ---------- UPDATE ---------- */
 function update(dt){
   const P=G.p;G.t+=dt;G.bankT=(G.bankT||0)+dt;if(G.bankT>10){G.bankT=0;bankRun()}G.st+=dt;G.noHitT+=dt;
-  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+  let mx=(keys[KB.right]||keys.ArrowRight||pad.r?1:0)-(keys[KB.left]||keys.ArrowLeft||pad.l?1:0),my=(keys[KB.down]||keys.ArrowDown||pad.d?1:0)-(keys[KB.up]||keys.ArrowUp||pad.u?1:0);
+  if(pad.ax*pad.ax+pad.ay*pad.ay>.04){const m=Math.min(1,Math.hypot(pad.ax,pad.ay));mx=pad.ax/Math.hypot(pad.ax,pad.ay)*m;my=pad.ay/Math.hypot(pad.ax,pad.ay)*m}
   if(joy.on){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy);if(d>6){const k=Math.min(1,d/50);mx=dx/d*k;my=dy/d*k}}
   if(G.botMove){mx=G.botMove[0];my=G.botMove[1]}
   const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
@@ -1216,11 +1272,12 @@ function openUltChoice(){
   Object.keys(ULT).forEach(k=>box.appendChild(choiceCard({kind:'ult',k},()=>{applyChoice({kind:'ult',k});unlock('ult');toastMsg('УЛЬТА ПОЛУЧЕНА',ULT[k].name);afterPick()})));
   $('bReroll').hidden=true;show('lvlup');
 }
+function skLabel(i){const a=['sk1','sk2','sk3'][i];return padOn()?padName(PB[a]):keyName(KB[a])}
 function buildSkillBar(){
-  const box=$('skills');box.innerHTML='';
-  G.skills.forEach((s,i)=>{const b=document.createElement('button');b.className='skb';b.type='button';b.setAttribute('aria-label',SK[s.k].name);
-    b.innerHTML=`<i></i><small>${'QER'[i]}</small><b>${SK[s.k].ic}</b><em></em>`;tap(b,()=>useSkill(i));box.appendChild(b)});
+  for(let i=0;i<3;i++){const b=$('sk'+i),s=G&&G.skills[i];if(!s){b.hidden=true;continue}b.hidden=false;b.setAttribute('aria-label',SK[s.k].name);
+    b.innerHTML=`<i></i><small>${skLabel(i)}</small><b>${SK[s.k].ic}</b><em></em>`}
 }
+for(let i=0;i<3;i++)tap($('sk'+i),()=>{if(state==='play')useSkill(i)});
 
 /* ---------- ACHIEVEMENTS / TOASTS ---------- */
 let toastQ=[],toastBusy=false;
@@ -1231,7 +1288,7 @@ function nextToast(){const m=toastQ.shift();if(!m){toastBusy=false;return}toastB
 function unlock(id){if(!id||S.ach[id])return;const a=ACH.find(x=>x.id===id);if(!a)return;S.ach[id]=Date.now();S.stars+=a.r;persist();SFX.ach();toastMsg('АЧИВКА · '+a.name,'+'+a.r+' ★ навсегда')}
 
 /* ---------- SCREENS ---------- */
-const screens=['menu','shop','achs','lvlup','pause','over','settings','help'];
+const screens=['menu','shop','achs','lvlup','pause','over','settings','help','binds'];
 function show(id){for(const s of screens)$(s).hidden=s!==id;const inGame=!!G&&(state==='play'||state==='levelup'||state==='pause');for(const b of['hud','pauseBtn','skills'])$(b).hidden=!inGame;$('ultBtn').hidden=!inGame||!G||!G.ult;if(!inGame){$('sumBtn').hidden=true;$('bossbar').hidden=true}}
 function startRun(){audioInit();newGame();state='play';S.runs++;persist();show(null);last=performance.now()}
 function openPause(){if(state!=='play')return;state='pause';bankRun();
@@ -1290,17 +1347,27 @@ $('sSfx').oninput=e=>{S.set.sfx=e.target.value/100;audioInit();applyVol();SFX.co
 $('sBs').oninput=e=>{S.set.bs=e.target.value/100;applyLayout()};
 $('tShake').onclick=()=>{S.set.shake=!S.set.shake;renderSettings()};$('tNums').onclick=()=>{S.set.nums=!S.set.nums;renderSettings()};$('tMap').onclick=()=>{S.set.mapLeft=!S.set.mapLeft;renderSettings()};
 $('tGfx').onclick=()=>{S.set.gfx=(S.set.gfx+2)%3;renderSettings()};$('tRes').onclick=()=>{S.set.res=((S.set.res??3)+3)%4;resize();renderSettings()};$('tCap').onclick=()=>{S.set.cap=S.set.cap===0?60:S.set.cap===60?30:0;renderSettings()};
-$('bHelp').onclick=()=>show('help');$('bHelpBack').onclick=toMenu;
+$('bHelp').onclick=()=>show('help');
+let bindTab='kb';
+function renderBinds(){const L=$('bindList');if(!L||$('binds').hidden)return;L.innerHTML='';$('btKb').classList.toggle('on',bindTab==='kb');$('btPad').classList.toggle('on',bindTab==='pad');
+  $('bindHint').textContent=bindTab==='kb'?'Нажми на действие, затем нужную клавишу. Стрелки и Esc работают всегда.':(pad.idx>=0?'Геймпад: '+(pad.type==='ps'?'PlayStation':'Xbox')+'. Нажми на действие, затем кнопку на геймпаде.':'Подключи геймпад и нажми любую кнопку. Левый стик всегда двигает.');
+  for(const[a,nm]of ACTS){const row=document.createElement('div');row.className='srow';const w=rebind&&rebind.a===a&&rebind.kind===bindTab;
+    row.innerHTML='<label>'+nm+'</label>';const b=document.createElement('button');b.className='tog bk'+(w?' wait':'');b.textContent=w?'жду…':(bindTab==='kb'?keyName(KB[a]):padName(PB[a]));
+    b.onclick=()=>{rebind={kind:bindTab,a};renderBinds()};row.appendChild(b);L.appendChild(row)}}
+$('bBinds').onclick=()=>{show('binds');renderBinds()};$('btKb').onclick=()=>{bindTab='kb';rebind=null;renderBinds()};$('btPad').onclick=()=>{bindTab='pad';rebind=null;renderBinds()};
+$('bBindDef').onclick=()=>{if(bindTab==='kb'){KB={...KB_DEF};S.set.kb=null}else{PB={...PB_DEF};S.set.pad=null}persist();renderBinds()};
+$('bBindBack').onclick=()=>{rebind=null;show('settings');if(G)buildSkillBar()};$('bHelpBack').onclick=toMenu;
 /* button layout editor: drag any action button, positions saved as % of screen */
-const LAY=['ultBtn','skills','sumBtn','pauseBtn'];
+const LAY=['ultBtn','sk0','sk1','sk2','sumBtn','pauseBtn'];
 function applyLayout(){document.documentElement.style.setProperty('--bs',S.set.bs);
+  if(S.set.layout.skills){const L=S.set.layout.skills;for(let i=0;i<3;i++)S.set.layout['sk'+i]={x:L.x+i*62*S.set.bs/innerWidth*100,y:L.y};delete S.set.layout.skills}
   for(const id of LAY){const el=$(id),L=S.set.layout[id];if(L){el.style.left=L.x+'%';el.style.top=L.y+'%';el.style.right='auto';el.style.bottom='auto';el.style.transform='none'}else{el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}}}
 let layPrev=null,drag=null;
 function openLayout(){layPrev=state;state='layout';for(const sc of screens)$(sc).hidden=true;document.body.classList.add('layout');$('layoutBar').hidden=false;$('hud').hidden=true;
   $('ultBtn').hidden=false;$('ulttxt').innerHTML='УЛЬТА';$('sumBtn').hidden=false;$('sumBtn').disabled=false;$('sumBtn').textContent='☠ Босс';$('pauseBtn').hidden=false;
-  const sk=$('skills');sk.hidden=false;sk.innerHTML='';for(let i=0;i<3;i++){const b=document.createElement('button');b.className='skb';b.innerHTML='<i></i><small>'+'QER'[i]+'</small><b>✦</b><em></em>';sk.appendChild(b)}}
+  $('skills').hidden=false;for(let i=0;i<3;i++){const b=$('sk'+i);b.hidden=false;b.innerHTML='<i></i><small>'+(i+1)+'</small><b>✦</b><em></em>'}}
 function closeLayout(){document.body.classList.remove('layout');$('layoutBar').hidden=true;persist();state=layPrev;
-  if(G)buildSkillBar();else $('skills').innerHTML='';for(const id of LAY)$(id).hidden=true;openSettings(setBack)}
+  for(const id of LAY)$(id).hidden=true;if(G)buildSkillBar();else for(let i=0;i<3;i++)$('sk'+i).hidden=true;openSettings(setBack)}
 for(const id of LAY){$(id).addEventListener('pointerdown',e=>{if(state!=='layout')return;e.preventDefault();e.stopPropagation();const el=$(id),r=el.getBoundingClientRect();drag={id,el,dx:e.clientX-r.left,dy:e.clientY-r.top};try{el.setPointerCapture(e.pointerId)}catch(_){}},true)}
 addEventListener('pointermove',e=>{if(!drag)return;const x=Math.max(0,Math.min(innerWidth-drag.el.offsetWidth,e.clientX-drag.dx)),y=Math.max(0,Math.min(innerHeight-drag.el.offsetHeight,e.clientY-drag.dy));
   S.set.layout[drag.id]={x:x/innerWidth*100,y:y/innerHeight*100};applyLayout()});
@@ -1469,7 +1536,7 @@ function updateHud(P){
   if(tb){bb.hidden=false;bb.className=G.main?'':'mini';$('bossname').textContent=tb.name+(G.minis.length>1&&!G.main?' ×'+G.minis.length:'');$('bossfill').style.width=Math.max(0,tb.hp/tb.maxHp*100)+'%'}else bb.hidden=true;
   const ub=$('ultBtn');ub.hidden=!G.ult;
   if(G.ult){const busy=G.ultFx||G.bh||G.od>0,ready=G.ultC>=1&&!busy;ub.classList.toggle('ready',ready);$('ultfill').style.height=(G.ultC*100)+'%';$('ulttxt').innerHTML=ULT[G.ult].name+'<br>'+(busy?'…':ready?'ГОТОВ':Math.floor(G.ultC*100)+'%')}
-  const sbs=$('skills').children;G.skills.forEach((s,i)=>{const b=sbs[i];if(!b)return;const cd=skillCd(s),k=Math.max(0,s.cd)/cd;b.firstChild.style.height=(k*100)+'%';b.classList.toggle('ready',s.cd<=0);b.lastChild.textContent=s.cd>0?Math.ceil(s.cd):''});
+  G.skills.forEach((s,i)=>{const b=$('sk'+i);if(!b)return;const cd=skillCd(s),k=Math.max(0,s.cd)/cd;b.firstChild.style.height=(k*100)+'%';b.classList.toggle('ready',s.cd<=0);b.lastChild.textContent=s.cd>0?Math.ceil(s.cd):''});
   const sb=$('sumBtn');
   if(G.main||G.redWave||G.stageT>0){sb.hidden=true}else{sb.hidden=false;const left=SUMMON_T-G.st;sb.disabled=left>0;sb.textContent=left>0?'Босс через '+fmt(left):'☠ Призвать босса'}
 }
@@ -1527,7 +1594,7 @@ function drawAttract(){const t=performance.now()/1000;ctx.textAlign='center';ctx
 /* ---------- LOOP ---------- */
 let last=performance.now();
 let fpsN=0,fpsT=0,fpsV=0;
-function frame(now){if(S.set.cap&&now-last<1000/S.set.cap-2){requestAnimationFrame(frame);return}const rawFt=now-last;const dt=Math.min(.05,rawFt/1000);last=now;
+function frame(now){try{pollPad()}catch(e){}if(S.set.cap&&now-last<1000/S.set.cap-2){requestAnimationFrame(frame);return}const rawFt=now-last;const dt=Math.min(.05,rawFt/1000);last=now;
   if(S.set.res===3&&state==='play'&&rawFt<250){ftN++;dynT+=rawFt;const tgt=S.set.cap?1000/S.set.cap:16.7;
     if(dynT>1500){ftEma=dynT/ftN;dynT=0;ftN=0;const mx=Math.min(2,window.devicePixelRatio||1);if(ftEma>tgt*1.3&&dynDPR>1){dynDPR=Math.max(1,dynDPR-.25);resize()}else if(ftEma<tgt*1.08&&dynDPR<mx){dynDPR=Math.min(mx,dynDPR+.25);resize()}}}
   try{if(state==='play'&&G)update(dt);render(dt);
