@@ -168,8 +168,8 @@ body.layout .actbtn,body.layout .skb{outline:2px dashed var(--amber);outline-off
 .tile .ti{display:inline-block;transition:transform .2s}.tile:hover .ti{transform:rotate(-8deg) scale(1.15)}
 .logo h1{animation:glitch 4s steps(1) infinite}
 @keyframes glitch{0%,92%,100%{text-shadow:none;transform:none}93%{text-shadow:3px 0 var(--danger),-3px 0 var(--cyan);transform:translateX(2px)}95%{text-shadow:-2px 0 var(--danger),2px 0 var(--cyan);transform:translateX(-2px)}97%{text-shadow:none;transform:skewX(-4deg)}}
-.logo .tag{overflow:hidden;white-space:nowrap;width:22ch;border-right:2px solid var(--cyan);animation:type 1.4s steps(22) .2s both,caret .8s step-end infinite}
-@keyframes type{from{width:0}to{width:22ch}}
+.logo .tag{white-space:nowrap;align-self:flex-start;max-width:100%;padding-right:4px;border-right:2px solid var(--cyan);animation:type 1.4s steps(22) .2s both,caret .8s step-end infinite}
+@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes caret{50%{border-color:transparent}}
 .prof .stat{border:1px solid #ffffff10}
 @media (prefers-reduced-motion:reduce){.screen,.box>*,.mbox>*,.tile,.card,.logo h1,.logo .tag,.tile.play::after{animation:none!important}}
