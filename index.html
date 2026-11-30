@@ -7,7 +7,7 @@
 <title>Спам-Шторм</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=JetBrains+Mono:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=0dc7db35">
+<link rel="stylesheet" href="style.css?v=55a2e5a7">
 
 <canvas id="c"></canvas>
 
@@ -68,7 +68,7 @@
       <div class="srow"><label>Тряска экрана</label><button class="tog" id="tShake">вкл</button></div>
       <div class="srow"><label>Цифры урона</label><button class="tog" id="tNums">вкл</button></div>
       <div class="srow"><label>Мини-карта</label><button class="tog" id="tMap">справа</button></div>
-      <div class="srow"><label>Вибрация</label><button class="tog" id="tVib">вкл</button></div>
+      <div class="srow"><label for="sVib">Сила вибрации</label><input type="range" id="sVib" min="0" max="100" step="10"></div>
       <div class="sgh">Графика</div>
       <div class="srow"><label>Качество эффектов</label><button class="tog" id="tGfx">высокое</button></div>
       <div class="srow"><label>Разрешение</label><button class="tog" id="tRes">чёткое</button></div>
@@ -97,8 +97,12 @@
 <div class="screen" id="help" hidden>
   <div class="box">
     <h2>Как играть</h2>
-    <p class="lead">Оружие стреляет само. Двигайся, собирай опыт, выбирай улучшения. Слотов оружия 6, навыков 3, ульта одна, её даёт первый мини-босс. Через 2:30 можно призвать главного босса: его смерть закрывает уровень красной волной. Каждые 15 лвл мутация: среди ботов появляются прокачанные.</p>
-    <p class="lead">Покой: постой 1 секунду, и пойдёт реген 1% HP в секунду и −10% входящего урона, но атаки на 20% медленнее. Двинулся — режим снят.</p>
+    <p class="lead"><b>Основа.</b> Оружие стреляет само, ты только двигаешься. Убитые боты роняют опыт, за уровень выбираешь улучшение. Слотов: 6 оружий, 3 навыка, 1 ульта.</p>
+    <p class="lead"><b>Уровни.</b> 5 уровней, у каждого свои враги, оружие и босс. Через 2:30 можно призвать главного босса, его смерть проходит уровень и открывает следующий. Каждые 15 лвл мутация: боты становятся сильнее.</p>
+    <p class="lead"><b>Прокачка.</b> Оружие 5 уровня эволюционирует из сундука. Мини-босс роняет ядро ульты. Звёзды копятся между забегами (автосохранение каждые 10 с) и тратятся в «Апгрейдах».</p>
+    <p class="lead"><b>Покой.</b> Постой секунду: реген 1% HP/с и −10% урона, но атаки на 20% медленнее.</p>
+    <p class="lead"><b>Зона.</b> За красной границей теряешь HP: у края 5%/с, дальше всё больше, до 80%/с. У самого края ты чуть быстрее, глубже — медленнее.</p>
+    <p class="lead" style="margin-bottom:-6px"><b>Враги уровня 1</b> (на других уровнях свои):</p>
     <div class="legend">
       <span><i style="background:#7ea6ff">@</i>Спамер</span>
       <span><i style="background:#ffcf5a">$</i>Скамер, с фланга</span>
@@ -184,4 +188,4 @@
   </div>
 </div>
 
-<script src="game.js?v=0dc7db35" defer></script>
+<script src="game.js?v=55a2e5a7" defer></script>
