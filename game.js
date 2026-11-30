@@ -109,9 +109,9 @@ const PERM=[
 const permCost=p=>Math.round(p.cost*Math.pow(p.g,perm(p.id)));
 
 const WD={
- ban:{name:'/ban',ic:'/b',col:'#4fd1ff',desc:'Баны с упреждением, цели делятся без перебора урона',evo:'БАНХАММЕР',evoDesc:'Баны взрываются и пробивают всё',lv:['+урон, быстрее','+1 снаряд','пробивает 2 цели','+1 снаряд, +урон']},
- orbit:{name:'Орбита модулей',ic:'◎',col:'#b48cff',desc:'Модули крутятся вплотную вокруг тебя',evo:'Кольцо модерации',evoDesc:'Второе кольцо в обратную сторону',lv:['+1 модуль','+урон, быстрее','+1 модуль','+2 модуля']},
- wave:{name:'Флуд-волна',ic:'≋',col:'#7dffb2',desc:'Волна бьёт по площади и отталкивает',evo:'DDoS-волна',evoDesc:'Оглушает и стягивает опыт',lv:['+радиус','+урон, чаще','+радиус, толчок','двойная волна']},
+ ban:{name:'/ban',ic:'/b',col:'#4fd1ff',desc:'Баны с упреждением, цели делятся без перебора урона',evo:'БАНХАММЕР',evoDesc:'Баны взрываются и пробивают всё',lv:['+1 снаряд, +урон','+урон, быстрее','пробивает 2 цели, +урон','+1 снаряд, +урон']},
+ orbit:{name:'Орбита модулей',ic:'◎',col:'#b48cff',desc:'Модули крутятся вплотную вокруг тебя',evo:'Кольцо модерации',evoDesc:'Второе кольцо в обратную сторону',lv:['+1 модуль, +урон, быстрее','+1 модуль, +урон','+урон','+2 модуля, +урон']},
+ wave:{name:'Флуд-волна',ic:'≋',col:'#7dffb2',desc:'Волна бьёт по площади и отталкивает',evo:'DDoS-волна',evoDesc:'Оглушает и стягивает опыт',lv:['+радиус, +урон','чаще, +радиус, +урон','сильный толчок, +радиус, +урон','двойная волна, +радиус, +урон']},
  zap:{name:'.exec молния',ic:'ϟ',col:'#ffe066',desc:'Молния прыгает по приоритетным целям',evo:'Шторм eval()',evoDesc:'Три цепи разом',lv:['+1 прыжок','+урон','+1 прыжок, чаще','+2 прыжка, +урон']},
  mine:{name:'Стикер-мины',ic:'✱',col:'#ff7aa8',desc:'Мины разбрасываются вокруг и взрываются волной',evo:'Кассетный стикерпак',evoDesc:'Каждый взрыв раскидывает ещё 4 мины',lv:['+урон','+радиус взрыва','чаще','+1 мина за раз']},
  aura:{name:'Антиспам-фильтр',ic:'◌',col:'#5ef0e0',desc:'Аура: каждый враг внутри получает урон тиками',evo:'Карантин',evoDesc:'Двойной урон и замедление на 40%',lv:['+урон','+радиус','чаще тики','+урон, +радиус']},
@@ -119,8 +119,8 @@ const WD={
  laser:{name:'Луч /mute',ic:'━',col:'#ff6b8b',desc:'Быстрые лучи режут всё на линии, глушат: −40% скорости, стрелки и лекари молчат',evo:'Стробоскоп',evoDesc:'+2 луча, урон ×1.6, короткий стан',lv:['+урон, длиннее','+1 луч, быстрее','+урон, длиннее','+1 луч, быстрее']},
  missile:{name:'Капча-ракеты',ic:'⇡',col:'#ff9f43',desc:'Самонаводящиеся ракеты со взрывом по площади',evo:'Рекапча',evoDesc:'Каждый взрыв даёт ещё 3 мини-взрыва',lv:['+1 ракета','+радиус взрыва','+1 ракета, +урон','чаще, +урон']},
  trail:{name:'Лог-шлейф',ic:'≈',col:'#ff8a3d',desc:'Пока двигаешься, оставляешь горящий след',evo:'Сгоревшие логи',evoDesc:'След шире и замедляет врагов',lv:['+урон','дольше горит','шире','+урон, дольше']},
- shotgun:{name:'Дробь /spam',ic:'⁘',col:'#ffd27a',desc:'Залп дроби веером в ближайшего',evo:'Ковровая рассылка',evoDesc:'Вдвое больше дроби, пробивает двоих',lv:['+дробина','+урон','+дробина, чаще','+урон']},
- rail:{name:'Рельса /block',ic:'═',col:'#a8e6ff',desc:'Мощный выстрел насквозь через всю линию',evo:'Гиперрельса',evoDesc:'Урон ×1.6, взрывы на каждом попадании',lv:['+урон','+1 рельса','+урон, чаще','+1 рельса']},
+ shotgun:{name:'Дробь /spam',ic:'⁘',col:'#ffd27a',desc:'Залп дроби веером в ближайшего',evo:'Ковровая рассылка',evoDesc:'Вдвое больше дроби, пробивает двоих',lv:['+1 дробина, +урон','+2 дробины, +урон','+1 дробина, +урон','+1 дробина, +урон']},
+ rail:{name:'Рельса /block',ic:'═',col:'#a8e6ff',desc:'Мощный выстрел насквозь через всю линию',evo:'Гиперрельса',evoDesc:'Урон ×1.6, взрывы на каждом попадании',lv:['+1 рельса, +урон','чаще, +урон','+урон','+1 рельса, +урон']},
  turret:{name:'Турель .cron',ic:'⊕',col:'#9be15d',desc:'Ставит турели, они стреляют сами по таймеру',evo:'Кластер cron',evoDesc:'Турели стреляют вдвое чаще и живут дольше',lv:['+урон','+1 турель','чаще ставит','+1 турель, +урон']},
 };
 const PD={
@@ -134,7 +134,7 @@ const PD={
  magnet:{name:'Парсер',ic:'◉',desc:'Радиус сбора ×1.25',max:4},
  crit:{name:'Эксплойт',ic:'✕',desc:'+5% шанс крита (урон ×2.2)',max:5},
  armor:{name:'Файрвол',ic:'▣',desc:'Входящий урон ×0.93',max:5},
- multi:{name:'Многопоточность',ic:'∥',desc:'+1 снаряд: баны, ракеты, бумеранги, мины',max:2},
+ multi:{name:'Многопоточность',ic:'∥',desc:'+1 снаряд: баны, рельсы, ракеты, бумеранги, мины; +2 дробины',max:2},
  growth:{name:'Машинное обучение',ic:'XP',desc:'Опыт ×1.08',max:4},
 };
 const SK={
@@ -270,7 +270,7 @@ const padOn=()=>pad.idx>=0&&pad.last>0;
 let padSeen=false;function padFound(g){const nw=pad.idx!==g.index||!padSeen;pad.idx=g.index;pad.type=padType(g.id);pad.last=performance.now();if(nw){padSeen=true;S.set.hadPad=1;toastMsg('ГЕЙМПАД',(pad.type==='ps'?'PlayStation':'Xbox')+' подключён');if(G)buildSkillBar();renderBinds();renderSettings&&!$('settings').hidden&&renderSettings();autoFocus();updHints()}}
 addEventListener('gamepadconnected',e=>padFound(e.gamepad));
 addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===pad.idx){pad.idx=-1;padSeen=false;pad.ax=pad.ay=0;pad.u=pad.d=pad.l=pad.r=0;toastMsg('ГЕЙМПАД','Отключён');if(G)buildSkillBar()}});
-function padRumble(ms,str){try{const gp=[...navigator.getGamepads()].find(g=>g&&g.index===pad.idx);const va=gp&&gp.vibrationActuator;if(va&&va.playEffect)va.playEffect('dual-rumble',{duration:ms,strongMagnitude:str,weakMagnitude:str*.6});else{const h=gp&&gp.hapticActuators&&gp.hapticActuators[0];if(h&&h.pulse)h.pulse(str,ms)}}catch(e){}}
+function padRumble(ms,str){try{const gp=[...navigator.getGamepads()].find(g=>g&&g.index===pad.idx);const va=gp&&gp.vibrationActuator;if(va&&va.playEffect)va.playEffect('dual-rumble',{startDelay:0,duration:ms,strongMagnitude:str,weakMagnitude:Math.min(1,str*1.1)});else{const h=gp&&gp.hapticActuators&&gp.hapticActuators[0];if(h&&h.pulse)h.pulse(str,ms)}}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&!b.closest('#skills')&&!['ultBtn','sumBtn','pauseBtn'].includes(b.id)){audioInit();SFX.ui()}},true);
 document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&pad.last){pad.last=0;updHints()}},true);
 let hovB=null;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest&&e.target.closest('button');if(b&&b!==hovB&&!b.disabled&&state!=='play'){SFX.nav()}hovB=b},true);
@@ -518,7 +518,7 @@ function dropGem(x,y,v){
   G.gems.push({x,y,v,m:false,sp:0,age:0});
 }
 function heal(amt,quiet){const P=G.p;const room=P.maxHp-P.hp;if(amt<=room)P.hp+=amt;else{P.hp=P.maxHp;P.oh=Math.min(P.maxHp*.4,P.oh+(amt-room))}}
-function buzz(frac,dead){if(S.set.vib===false)return;const k=dead?1:Math.min(1,.12+frac*3.5),ms=dead?650:Math.round(70+Math.min(1,frac*3)*380);if(pad.idx>=0)padRumble(ms,k);else if(IS_TOUCH&&navigator.vibrate){try{navigator.vibrate(dead?[120,60,260]:Math.round(ms*k))}catch(e){}}}
+function buzz(frac,dead){if(S.set.vib===false)return;const k=dead?1:Math.min(1,.4+frac*3),ms=dead?650:Math.round(130+Math.min(1,frac*3)*350);if(pad.idx>=0)padRumble(ms,k);else if(IS_TOUCH&&navigator.vibrate){try{navigator.vibrate(dead?[120,60,260]:Math.round(ms*k))}catch(e){}}}
 function hurtPlayer(d,raw){
   const P=G.p;if(G.over||G.redWave)return;
   if(!raw){if(P.inv>0)return;if(G.ct&&G.ct.k==='nohit'&&!P.shields)G.ct.fail=1;
@@ -1082,7 +1082,7 @@ function render(dt){
   const gs=48,ox=-((camX%gs)+gs)%gs,oy=-((camY%gs)+gs)%gs;
   if(!G){ctx.fillStyle='#1d2750';for(let x=ox;x<W;x+=gs)for(let y=oy;y<H;y+=gs)ctx.fillRect(x-1.5,y-1.5,3,3);drawAttract();return}
   ctx.save();ctx.translate(-camX,-camY);
-  {const B=floorBG();if(S.set.gfx>=1)ctx.drawImage(B,0,0,B.width,B.height,-B.R,-B.R,B.R*2,B.R*2);else{ctx.fillStyle=Math.hypot(G.p.x,G.p.y)>ARENA-W?'#1a1430':'#0e1428';ctx.fillRect(camX,camY,W,H)}
+  {const B=floorBG();if(S.set.gfx>=1){const k=B.width/(B.R*2),x1=Math.max(-B.R,camX-4),y1=Math.max(-B.R,camY-4),x2=Math.min(B.R,camX+W+4),y2=Math.min(B.R,camY+H+4);if(x2>x1&&y2>y1)ctx.drawImage(B,(x1+B.R)*k,(y1+B.R)*k,(x2-x1)*k,(y2-y1)*k,x1,y1,x2-x1,y2-y1)}else{ctx.fillStyle=Math.hypot(G.p.x,G.p.y)>ARENA-W?'#1a1430':'#0e1428';ctx.fillRect(camX,camY,W,H)}
    const g2=96,x0=Math.floor(camX/g2)*g2,y0=Math.floor(camY/g2)*g2;ctx.strokeStyle='rgba(80,110,220,.07)';ctx.lineWidth=1;ctx.beginPath();
    for(let x=x0;x<camX+W+g2;x+=g2){ctx.moveTo(x,camY);ctx.lineTo(x,camY+H)}for(let y=y0;y<camY+H+g2;y+=g2){ctx.moveTo(camX,y);ctx.lineTo(camX+W,y)}ctx.stroke();
    ctx.fillStyle='rgba(110,140,255,.16)';for(let x=x0;x<camX+W+g2;x+=g2)for(let y=y0;y<camY+H+g2;y+=g2)ctx.fillRect(x-1.5,y-1.5,3,3);
@@ -1095,7 +1095,7 @@ function render(dt){
      ctx.restore()}}
   const P=G.p,vis=(x,y,m)=>x>camX-m&&x<camX+W+m&&y>camY-m&&y<camY+H+m;
   const tt=performance.now()/1000;
-  ctx.strokeStyle='rgba(255,77,109,'+(.5+Math.sin(tt*3)*.2)+')';ctx.lineWidth=4;ctx.setLineDash([18,12]);ctx.lineDashOffset=-tt*30;circ(0,0,ARENA);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(255,77,109,'+(.5+Math.sin(tt*3)*.2)+')';ctx.lineWidth=4;ctx.setLineDash([18,12]);ctx.lineDashOffset=-tt*30;{const ccx=camX+W/2,ccy=camY+H/2,cd=Math.hypot(ccx,ccy),hr=Math.hypot(W,H)/2;if(cd>ARENA-hr){const ca=Math.atan2(ccy,ccx),sp=Math.min(Math.PI,hr/ARENA*1.6+.05);ctx.beginPath();ctx.arc(0,0,ARENA,ca-sp,ca+sp);ctx.stroke()}}ctx.setLineDash([]);
   // patches
   for(const p of G.patches){if(!vis(p.x,p.y,p.R))continue;const k=1-p.t/p.life;ctx.fillStyle=p.evo?'rgba(255,90,40,'+(.28*k)+')':'rgba(255,138,61,'+(.22*k)+')';circ(p.x,p.y,p.R*(.8+.2*Math.sin(tt*10+p.x)));ctx.fill()}
   if(G.auraR){ctx.fillStyle=G.wEvo.aura?'rgba(255,181,71,.07)':'rgba(94,240,224,.07)';ctx.strokeStyle=G.wEvo.aura?'rgba(255,181,71,.35)':'rgba(94,240,224,.3)';ctx.lineWidth=1.5;circ(P.x,P.y,G.auraR*(1+Math.sin(tt*5)*.02));ctx.fill();ctx.stroke()}
@@ -1133,8 +1133,7 @@ function render(dt){
     if(e.elite&&S.set.gfx>=2){ctx.save();ctx.globalCompositeOperation='lighter';const gg=ctx.createRadialGradient(e.x,e.y,e.r*.5,e.x,e.y,e.r*2.2);gg.addColorStop(0,'rgba(255,200,60,.35)');gg.addColorStop(1,'rgba(255,200,60,0)');ctx.fillStyle=gg;circ(e.x,e.y,e.r*2.2);ctx.fill();ctx.restore()}
     const wob=1+Math.sin(e.ph*6)*.05;
     if(e.type==='gold'){ctx.fillStyle='rgba(255,215,0,.22)';circ(e.x,e.y,e.r*1.9);ctx.fill()}
-    {const sp=sprite(e.flash>0?'#ffffff':(e.type==='kami'&&Math.sin(e.ph*14)>0)?'#ffd0a8':e.col,e.g,e.r),hs=sp.h*wob;ctx.drawImage(sp,e.x-hs,e.y-hs,hs*2,hs*2)}
-    if(e.mut){ctx.strokeStyle='#ff8a3d';ctx.lineWidth=1.5;for(let i=0;i<Math.min(3,e.mut);i++){circ(e.x,e.y,e.r+3+i*3);ctx.stroke()}}
+    {const sp=sprite(e.flash>0?'#ffffff':(e.type==='kami'&&Math.sin(e.ph*14)>0)?'#ffd0a8':e.col,e.g,e.r,e.mut),hs=sp.h*wob;ctx.drawImage(sp,e.x-hs,e.y-hs,hs*2,hs*2)}
     if(e.elite){ctx.strokeStyle='#ffd700';ctx.lineWidth=2.5;circ(e.x,e.y,e.r+4);ctx.stroke();ctx.fillStyle='#ffd700';ctx.beginPath();const cy=e.y-e.r-8;ctx.moveTo(e.x-8,cy+5);ctx.lineTo(e.x-8,cy-2);ctx.lineTo(e.x-4,cy+2);ctx.lineTo(e.x,cy-5);ctx.lineTo(e.x+4,cy+2);ctx.lineTo(e.x+8,cy-2);ctx.lineTo(e.x+8,cy+5);ctx.closePath();ctx.fill()}
     if(e.frozen>0){ctx.fillStyle='rgba(168,230,255,.55)';circ(e.x,e.y,e.r+2);ctx.fill()}
     if(e.daze>0){ctx.fillStyle='#ffe066';for(let i=0;i<3;i++){const a=tt*4+i*2.1;circ(e.x+Math.cos(a)*e.r,e.y-e.r-4+Math.sin(a)*3,2);ctx.fill()}}
@@ -1228,10 +1227,11 @@ function updateHud(P){
 }
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 const SPR=new Map();try{document.fonts&&document.fonts.ready.then(()=>SPR.clear())}catch(e){}
-function sprite(col,g,r){r=Math.max(4,Math.round(r));const k=col+g+r;let c=SPR.get(k);if(c)return c;
-  const h=Math.ceil(r*1.3+2),sc=2;c=document.createElement('canvas');c.width=c.height=h*2*sc;const x=c.getContext('2d');x.scale(sc,sc);x.translate(h,h);
+function sprite(col,g,r,mu){r=Math.max(4,Math.round(r));mu=Math.min(3,mu|0);const k=col+g+r+'|'+mu;let c=SPR.get(k);if(c)return c;
+  const h=Math.ceil(Math.max(r*1.3,r+4+mu*3)+2),sc=2;c=document.createElement('canvas');c.width=c.height=h*2*sc;const x=c.getContext('2d');x.scale(sc,sc);x.translate(h,h);
   x.fillStyle=col;x.beginPath();x.arc(0,0,r,0,TAU);x.moveTo(-r*.55,r*.75);x.lineTo(-r*.95,r*1.15);x.lineTo(-r*.15,r*.95);x.closePath();x.fill();
   if(g){x.fillStyle='#0b1022';x.font='700 '+Math.round(r*1.05)+'px "JetBrains Mono",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(g,0,1)}
+  if(mu){x.strokeStyle='#ff8a3d';x.lineWidth=1.5;for(let i=0;i<mu;i++){x.beginPath();x.arc(0,0,r+3+i*3,0,TAU);x.stroke()}}
   c.h=h;if(SPR.size>400)SPR.clear();SPR.set(k,c);return c}
 function bubble(x,y,r){r=Math.max(1,r);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.moveTo(x-r*.55,y+r*.75);ctx.lineTo(x-r*.95,y+r*1.15);ctx.lineTo(x-r*.15,y+r*.95);ctx.closePath()}
 function star(x,y,r,col){ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<10;i++){const a=i/10*TAU-Math.PI/2,rad=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad)}ctx.closePath();ctx.fill()}
