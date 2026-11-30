@@ -109,7 +109,7 @@ const PERM=[
 const permCost=p=>Math.round(p.cost*Math.pow(p.g,perm(p.id)));
 
 const WD={
- ban:{name:'/ban',ic:'/b',col:'#4fd1ff',desc:'Баны с упреждением, цели делятся без перебора урона',evo:'БАНХАММЕР',evoDesc:'Баны взрываются и пробивают всё',lv:['+1 снаряд, +урон','+урон, быстрее','пробивает 2 цели, +урон','+1 снаряд, +урон']},
+ ban:{name:'/ban',ic:'/b',col:'#4fd1ff',desc:'Баны с упреждением. Крепким врагам летит несколько, слабым — один',evo:'БАНХАММЕР',evoDesc:'Баны взрываются и пробивают всё',lv:['+1 снаряд, +урон','+урон, быстрее','+1 снаряд, пробивает 2 цели','+урон, быстрее']},
  orbit:{name:'Орбита модулей',ic:'◎',col:'#b48cff',desc:'Модули крутятся вплотную вокруг тебя',evo:'Кольцо модерации',evoDesc:'Второе кольцо в обратную сторону',lv:['+1 модуль, +урон, быстрее','+1 модуль, +урон','+урон','+2 модуля, +урон']},
  wave:{name:'Флуд-волна',ic:'≋',col:'#7dffb2',desc:'Волна бьёт по площади и отталкивает',evo:'DDoS-волна',evoDesc:'Оглушает и стягивает опыт',lv:['+радиус, +урон','чаще, +радиус, +урон','сильный толчок, +радиус, +урон','двойная волна, +радиус, +урон']},
  zap:{name:'.exec молния',ic:'ϟ',col:'#ffe066',desc:'Молния прыгает по приоритетным целям',evo:'Шторм eval()',evoDesc:'Три цепи разом',lv:['+1 прыжок','+урон','+1 прыжок, чаще','+2 прыжка, +урон']},
@@ -545,7 +545,7 @@ function pickTarget(x,y,range,dmg,skip){
     if(s<fbs){fbs=s;fb=e}
     if(e.pend>=e.hp&&!e.d.boss)continue;
     if(s<bs){bs=s;best=e}}
-  const t=best||fb;if(t){t.pend+=dmg*P.dmg;t.pendT=.45}return t;
+  const t=best||(fb&&(fb.d.boss||!dmg)?fb:null);if(t){t.pend+=dmg*P.dmg*(1-(t.d.armor||0));t.pendT=.45}return t;
 }
 function freeA(){const P=G.p;if(P.mv)return Math.atan2(P.fy,P.fx);G.aimN=(G.aimN||0)+1;return G.aimN*2.399963}
 function leadAngle(x,y,e,spd){let tx=e.x,ty=e.y;for(let i=0;i<2;i++){const t=Math.hypot(tx-x,ty-y)/spd;tx=e.x+e.vx*t;ty=e.y+e.vy*t}return Math.atan2(ty-y,tx-x)}
@@ -566,11 +566,11 @@ function weapons(dt){
       for(let i=0;i<n;i++){const b=a+rnd(-.32,.32),sp=rnd(430,560);G.bullets.push({x:P.x,y:P.y,vx:Math.cos(b)*sp,vy:Math.sin(b)*sp,r:3.5,dmg,pierce:evo?2:1,t:.5,hit:new Set(),evo:false,col:'#ffd27a'})}SFX.shoot()}}
   if(w.rail){const L=w.rail,evo=G.wEvo.rail;
     if(tick('rail',wdt,(2.1-L*.12-(L>=3?.2:0))*P.cd)){const n=1+(L>=2?1:0)+(L>=5?1:0)+P.multi,dmg=(3+L*1.2)*(evo?1.6:1),used=new Set();
-      G.bursts.push({left:n,gap:.1,t:0,fire:()=>{const P=G.p;const tg=pickTarget(P.x,P.y,900,dmg,used);if(tg)used.add(tg);const a=tg?Math.atan2(tg.y-P.y,tg.x-P.x):freeA();G.bullets.push({x:P.x,y:P.y,vx:Math.cos(a)*1300,vy:Math.sin(a)*1300,r:6,dmg,pierce:99,t:.8,hit:new Set(),evo,col:'#a8e6ff',rail:1});G.shake=Math.max(G.shake,2);tone(1400,.12,{type:'sawtooth',vol:.05,slide:-1100,lp:3000,key:'rail',gap:.06})}})}}
+      G.bursts.push({left:n,gap:.1,t:0,fire:()=>{const P=G.p;const tg=pickTarget(P.x,P.y,900,dmg,null);const a=tg?Math.atan2(tg.y-P.y,tg.x-P.x):freeA();G.bullets.push({x:P.x,y:P.y,vx:Math.cos(a)*1300,vy:Math.sin(a)*1300,r:6,dmg,pierce:99,t:.8,hit:new Set(),evo,col:'#a8e6ff',rail:1});G.shake=Math.max(G.shake,2);tone(1400,.12,{type:'sawtooth',vol:.05,slide:-1100,lp:3000,key:'rail',gap:.06})}})}}
   if(w.ban){const L=w.ban,evo=G.wEvo.ban;
     if(tick('ban',wdt,(.95-L*.05)*P.cd*(evo?.75:1))){
-      const n=1+(L>=2?1:0)+(L>=5?1:0)+P.multi,used=new Set(),dmg=(1+(L-1)*.3+(L>=5?.5:0))*(evo?1.7:1);
-      G.bursts.push({left:n,gap:.08,t:0,fire:()=>{shootBan(G.p.x,G.p.y,dmg,evo,WD.ban.col,evo?9:5,evo?99:(L>=4?2:1),used);SFX.shoot()}})}}
+      const n=1+(L>=2?1:0)+(L>=4?1:0)+P.multi,dmg=(1+(L-1)*.3+(L>=5?.5:0))*(evo?1.7:1);
+      G.bursts.push({left:n,gap:.08,t:0,fire:()=>{shootBan(G.p.x,G.p.y,dmg,evo,WD.ban.col,evo?9:5,evo?99:(L>=4?2:1),null);SFX.shoot()}})}}
   if(w.orbit){const L=w.orbit,evo=G.wEvo.orbit;const n=[0,2,3,4,4,6][L];const rad=54*Math.min(P.area,1.15);const dmg=(.8+(L>=2?.4:0)+L*.15)*(evo?1.5:1);
     G.orbA+=wdt*(2.8+(L>=2?.8:0))/P.cd;if(evo)G.orbA2-=wdt*3.4/P.cd;
     const rings=evo?[[G.orbA,rad,n],[G.orbA2,rad+30,n]]:[[G.orbA,rad,n]];G.orbs=[];
@@ -602,7 +602,7 @@ function weapons(dt){
   else G.auraR=0;
   if(w.boomer){const L=w.boomer,evo=G.wEvo.boomer;
     if(tick('boomer',wdt,(1.7-L*.1)*P.cd)){const n=1+(L>=3?1:0)+(L>=5?1:0)+P.multi+(evo?2:0),dmg=(1.6+L*.45)*(evo?1.6:1),range=(240+(L>=4?60:0))*P.area,used=new Set();
-      let i=0;G.bursts.push({left:n,gap:.12,t:0,fire:()=>{const P=G.p;const tg=pickTarget(P.x,P.y,range+80,dmg,used);if(tg)used.add(tg);const a=tg?Math.atan2(tg.y-P.y,tg.x-P.x):freeA()+(i++)*TAU/n;
+      let i=0;G.bursts.push({left:n,gap:.12,t:0,fire:()=>{const P=G.p;const tg=pickTarget(P.x,P.y,range+80,dmg,null);const a=tg?Math.atan2(tg.y-P.y,tg.x-P.x):freeA()+(i++)*TAU/n;
         G.boomers.push({x:P.x,y:P.y,a,spd:(L>=4?620:520),dist:0,range,back:false,hit:new Set(),dmg,r:evo?16:11,spin:0});SFX.shoot()}})}}
   if(w.laser){const L=w.laser,evo=G.wEvo.laser;const n=[0,1,1,2,2,3][L]+(evo?2:0);G.laserN=n;G.laserLen=(240+L*40)*P.area;G.laserA+=dt*(3.4+L*.25)*(R>1?1.3:1);
     if(tick('laser',wdt,.05)){const hit=new Set(),dmg=(1.3+L*.5)*(evo?1.6:1),len=G.laserLen;
@@ -611,7 +611,7 @@ function weapons(dt){
   else G.laserN=0;
   if(w.missile){const L=w.missile,evo=G.wEvo.missile;G.mslPer=1+(L>=2?1:0)+(L>=4?1:0)+P.multi;
     if(G.missiles.filter(o=>o.orb).length<G.mslPer*3||pickTarget(P.x,P.y,620,0,null))if(tick('missile',wdt,(2.4-L*.12-(L>=5?.3:0))*P.cd)){const n=1+(L>=2?1:0)+(L>=4?1:0)+P.multi,dmg=2.5+L*.8+(L>=4?1:0),used=new Set();
-      G.bursts.push({left:n,gap:.13,t:0,fire:()=>{const P=G.p;const tg=pickTarget(P.x,P.y,620,dmg,used);if(tg)used.add(tg);const a=freeA()+rnd(-1.2,1.2);
+      G.bursts.push({left:n,gap:.13,t:0,fire:()=>{const P=G.p;const tg=pickTarget(P.x,P.y,620,dmg,null);const a=freeA()+rnd(-1.2,1.2);
         G.missiles.push({x:P.x,y:P.y,a,spd:200,tg,dmg,R:(50+(L>=3?15:0))*P.area,t:3,evo});tone(260,.12,{type:'square',vol:.04,slide:300,lp:1500,key:'ms',gap:.08})}})}}
   if(w.trail){const L=w.trail,evo=G.wEvo.trail;
     if(!P.idle&&P.moving){G.trailT-=wdt;if(G.trailT<=0){G.trailT=.13;G.patches.push({x:P.x,y:P.y,R:(20+L*2+(L>=4?6:0))*P.area*(evo?1.5:1),life:2.4+(L>=3?.6:0)+(L>=5?.6:0),t:0,dmg:.3+L*.15+(L>=5?.2:0),evo})}}}
