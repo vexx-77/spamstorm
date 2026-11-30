@@ -391,11 +391,11 @@ const perm=id=>S.perm[id]||0;
 let AC=null,sfxBus=null,musBus=null,musLP=null,NB=null;
 function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{const AX=window.AudioContext||window.webkitAudioContext;try{AC=new AX({latencyHint:'balanced'})}catch(e){AC=new AX()}
   AC.onstatechange=()=>{if(AC.state!=='running'&&!document.hidden)setTimeout(()=>{try{AC.resume()}catch(e){}},50)};
-  const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;comp.connect(AC.destination);
+  const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=5;comp.knee.value=8;const mk=AC.createGain();mk.gain.value=2;const lim=AC.createDynamicsCompressor();lim.threshold.value=-1.5;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;comp.connect(mk);mk.connect(lim);lim.connect(AC.destination);
   sfxBus=AC.createGain();sfxBus.connect(comp);musLP=AC.createBiquadFilter();musLP.type='lowpass';musLP.frequency.value=12000;musBus=AC.createGain();musLP.connect(musBus);musBus.connect(comp);
   NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   applyVol();startMusic()}catch(e){AC=null}}
-function applyVol(){if(!AC)return;sfxBus.gain.value=S.set.sfx*.4;musBus.gain.value=S.set.music*.32}
+function applyVol(){if(!AC)return;sfxBus.gain.value=S.set.sfx*.75;musBus.gain.value=S.set.music*.55}
 const sndT={};
 function gate(key,gap){if(!key)return true;const n=AC.currentTime;if(sndT[key]&&n-sndT[key]<gap)return false;sndT[key]=n;return true}
 let VC=0;const VMAX=22;
