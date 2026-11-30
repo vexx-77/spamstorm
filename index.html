@@ -629,7 +629,7 @@ const padOn=()=>pad.idx>=0&&performance.now()-pad.last<20000;
 let padSeen=false;function padFound(g){const nw=pad.idx!==g.index||!padSeen;pad.idx=g.index;pad.type=padType(g.id);pad.last=performance.now();if(nw){padSeen=true;S.set.hadPad=1;toastMsg('ГЕЙМПАД',(pad.type==='ps'?'PlayStation':'Xbox')+' подключён');if(G)buildSkillBar();renderBinds();renderSettings&&!$('settings').hidden&&renderSettings();autoFocus()}}
 addEventListener('gamepadconnected',e=>padFound(e.gamepad));
 addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===pad.idx){pad.idx=-1;padSeen=false;pad.ax=pad.ay=0;pad.u=pad.d=pad.l=pad.r=0;toastMsg('ГЕЙМПАД','Отключён');if(G)buildSkillBar()}});
-function padRumble(ms,str){try{const gp=navigator.getGamepads()[pad.idx];const va=gp&&gp.vibrationActuator;if(va&&va.playEffect)va.playEffect('dual-rumble',{duration:ms,strongMagnitude:str,weakMagnitude:str*.6})}catch(e){}}
+function padRumble(ms,str){try{const gp=[...navigator.getGamepads()].find(g=>g&&g.index===pad.idx);const va=gp&&gp.vibrationActuator;if(va&&va.playEffect)va.playEffect('dual-rumble',{duration:ms,strongMagnitude:str,weakMagnitude:str*.6})}catch(e){}}
 function navFocus(dx,dy){const scr=screens.map(id=>$(id)).find(el=>!el.hidden);const root=scr||document;const els=[...root.querySelectorAll('button,input[type=range]')].filter(b=>b.offsetParent&&!b.disabled&&b.getBoundingClientRect().width>0);if(!els.length)return;
   let cur=document.activeElement;if(!els.includes(cur)){els[0].focus();return}const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
   for(const b of els){if(b===cur)continue;const r=b.getBoundingClientRect();let along,side;
@@ -637,7 +637,7 @@ function navFocus(dx,dy){const scr=screens.map(id=>$(id)).find(el=>!el.hidden);c
     if(along<-6)continue;const sc=Math.max(0,along)+side*3;if(sc<bs){bs=sc;best=b}}
   if(best){best.focus();best.scrollIntoView({block:'nearest'})}}
 function autoFocus(){if(!padOn())return;setTimeout(()=>{const vis=screens.find(id=>!$(id).hidden);if(!vis)return;const pref={menu:'bPlay',pause:'bResume',over:'bAgain'}[vis];const el=pref?$(pref):[...$(vis).querySelectorAll('button,input[type=range]')].find(e=>e.offsetParent&&!e.disabled);if(el&&el.offsetParent)el.focus({preventScroll:true})},60)}
-function pollPad(){if(!navigator.getGamepads)return;let gps;try{gps=navigator.getGamepads()||[]}catch(e){return}let gp=pad.idx>=0?gps[pad.idx]:null;
+let padScanT=0;function pollPad(){if(!navigator.getGamepads)return;if(pad.idx<0){const t=performance.now();if(t<padScanT)return;padScanT=t+400}let gps;try{gps=[...(navigator.getGamepads()||[])]}catch(e){return}let gp=pad.idx>=0?gps.find(g=>g&&g.index===pad.idx):null;
   if(!gp||!gp.connected){gp=null;for(const g of gps)if(g&&g.connected){gp=g;break}if(gp)padFound(gp)}
   if(!gp)return;const B=gp.buttons.map(b=>b&&(b.pressed||b.value>.5)),pr=pad.prev;let any=false;
   const ms=[PB.move||0,PB2.move];let bx=0,by=0,bm=0;const dp=ms.includes(2);for(const mv of ms){if(mv!==0&&mv!==1)continue;const ai=mv*2,ax=gp.axes[ai]||0,ay=gp.axes[ai+1]||0,m=ax*ax+ay*ay;if(m>.04&&m>bm){bm=m;bx=ax;by=ay}}pad.ax=bx;pad.ay=by;
