@@ -270,7 +270,10 @@ const padOn=()=>pad.idx>=0&&pad.last>0;
 let padSeen=false;function padFound(g){const nw=pad.idx!==g.index||!padSeen;pad.idx=g.index;pad.type=padType(g.id);pad.last=performance.now();if(nw){padSeen=true;S.set.hadPad=1;toastMsg('ГЕЙМПАД',(pad.type==='ps'?'PlayStation':'Xbox')+' подключён');if(G)buildSkillBar();renderBinds();renderSettings&&!$('settings').hidden&&renderSettings();autoFocus();updHints()}}
 addEventListener('gamepadconnected',e=>padFound(e.gamepad));
 addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===pad.idx){pad.idx=-1;padSeen=false;pad.ax=pad.ay=0;pad.u=pad.d=pad.l=pad.r=0;toastMsg('ГЕЙМПАД','Отключён');if(G)buildSkillBar()}});
-function padRumble(ms,str){try{const gp=[...navigator.getGamepads()].find(g=>g&&g.index===pad.idx);const va=gp&&gp.vibrationActuator;if(va&&va.playEffect)va.playEffect('dual-rumble',{startDelay:0,duration:ms,strongMagnitude:str,weakMagnitude:Math.min(1,str*1.1)});else{const h=gp&&gp.hapticActuators&&gp.hapticActuators[0];if(h&&h.pulse)h.pulse(str,ms)}}catch(e){}}
+function padRumble(ms,str,cb){let info='геймпад не найден';try{const gp=[...navigator.getGamepads()].find(g=>g&&g.index===pad.idx);if(gp){const va=gp.vibrationActuator;
+  if(va&&va.playEffect){const ef=va.effects||[va.type].filter(Boolean);const kind=!ef.length||ef.includes('dual-rumble')?'dual-rumble':ef[0];info='vibrationActuator ('+kind+(ef.length?'; есть: '+ef.join(','):'')+')';
+    const pr=va.playEffect(kind,{startDelay:0,duration:ms,strongMagnitude:str,weakMagnitude:Math.min(1,str*1.1),leftTrigger:str*.6,rightTrigger:str*.6});if(pr&&pr.then&&cb)pr.then(r=>cb(info+' → '+r),e=>cb(info+' → ошибка: '+e.message));else if(cb)cb(info);return}
+  const h=gp.hapticActuators&&gp.hapticActuators[0];if(h&&h.pulse){info='hapticActuators';h.pulse(str,ms);if(cb)cb(info);return}info='браузер не даёт вибрацию для этого геймпада'}}catch(e){info='ошибка: '+e.message}if(cb)cb(info)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&!b.closest('#skills')&&!['ultBtn','sumBtn','pauseBtn'].includes(b.id)){audioInit();SFX.ui()}},true);
 document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&pad.last){pad.last=0;updHints()}},true);
 let hovB=null;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest&&e.target.closest('button');if(b&&b!==hovB&&!b.disabled&&state!=='play'){SFX.nav()}hovB=b},true);
@@ -1027,7 +1030,7 @@ $('tGfx').onclick=()=>{S.set.gfx=(S.set.gfx+2)%3;renderSettings()};$('tRes').onc
 $('bHelp').onclick=()=>show('help');
 let bindTab='kb';
 function renderBinds(){const L=$('bindList');if(!L||$('binds').hidden)return;L.innerHTML='';$('btKb').classList.toggle('on',bindTab==='kb');$('btPad').classList.toggle('on',bindTab==='pad');
-  try{devVis()}catch(e){}$('bindHint').textContent=bindTab==='kb'?'Каждому действию можно дать две клавиши. Нажми на ячейку, затем клавишу (Esc — отмена). × убирает доп. клавишу.':(pad.idx>=0?'Геймпад: '+(pad.type==='ps'?'PlayStation':'Xbox')+'. Нажми на ячейку, затем кнопку на геймпаде. Для движения нажми ячейку и двинь нужный стик или крестовину.':'Подключи геймпад и нажми любую кнопку.');
+  try{devVis()}catch(e){}$('bVibTest').hidden=bindTab!=='pad';$('bindHint').textContent=bindTab==='kb'?'Каждому действию можно дать две клавиши. Нажми на ячейку, затем клавишу (Esc — отмена). × убирает доп. клавишу.':(pad.idx>=0?'Геймпад: '+(pad.type==='ps'?'PlayStation':'Xbox')+'. Нажми на ячейку, затем кнопку на геймпаде. Для движения нажми ячейку и двинь нужный стик или крестовину.':'Подключи геймпад и нажми любую кнопку.');
   const LIST=bindTab==='pad'?[['move','Движение'],...ACTS.slice(4)]:ACTS;
   const hd=document.createElement('div');hd.className='srow bhd';hd.innerHTML='<label></label><span>основная</span><span>доп.</span>';L.appendChild(hd);
   const kb=bindTab==='kb';
@@ -1040,6 +1043,7 @@ function renderBinds(){const L=$('bindList');if(!L||$('binds').hidden)return;L.i
       row.appendChild(cell)}
     L.appendChild(row)}}
 $('bBinds').onclick=()=>{devVis();show('binds');renderBinds()};$('btKb').onclick=()=>{bindTab='kb';rebind=null;renderBinds()};$('btPad').onclick=()=>{bindTab='pad';rebind=null;renderBinds()};
+$('bVibTest').onclick=()=>{if(pad.idx<0){$('bindHint').textContent='Геймпад не подключён: нажми любую кнопку на нём';return}padRumble(500,1,t=>{$('bindHint').textContent='Вибрация: '+t+(S.set.vib===false?'. В настройках вибрация ВЫКЛЮЧЕНА — при уроне не будет':'')})};
 $('bBindDef').onclick=()=>{if(bindTab==='kb'){KB={...KB_DEF};KB2={...KB2_DEF};S.set.kb=S.set.kb2=null}else{PB={...PB_DEF};PB2={...PB2_DEF};S.set.pad=S.set.pad2=null}persist();renderBinds();updHints()};
 $('bBindBack').onclick=()=>{rebind=null;show('settings');if(G)buildSkillBar()};$('bHelpBack').onclick=toMenu;
 /* button layout editor: drag any action button, positions saved as % of screen */
