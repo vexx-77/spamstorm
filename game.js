@@ -543,9 +543,9 @@ function pickTarget(x,y,range,dmg,skip){
     if(pd<85)s*=.35;else if(pd<150)s*=.7;
     if(e.d.ranged||e.d.healer)s*=.55;if(e.d.kami)s*=.45;if(e.d.boss)s*=.8;if(e.d.flee)s*=.6;if(e.d.crate)s*=4;if(e.elite)s*=.8;
     if(s<fbs){fbs=s;fb=e}
-    if(e.pend>=e.hp&&!e.d.boss)continue;
+    if(e.pend>=e.hp&&!e.d.boss)continue;if(e.pendN)s*=1+Math.min(5,e.pendN*1.2);
     if(s<bs){bs=s;best=e}}
-  const t=best||(fb&&(fb.d.boss||!dmg)?fb:null);if(t){t.pend+=dmg*P.dmg*(1-(t.d.armor||0));t.pendT=.45}return t;
+  const t=best||(fb&&(fb.d.boss||!dmg)?fb:null);if(t){t.pend+=dmg*P.dmg*(1-(t.d.armor||0));t.pendN=(t.pendN||0)+1;t.pendT=.45}return t;
 }
 function freeA(){const P=G.p;if(P.mv)return Math.atan2(P.fy,P.fx);G.aimN=(G.aimN||0)+1;return G.aimN*2.399963}
 function leadAngle(x,y,e,spd){let tx=e.x,ty=e.y;for(let i=0;i<2;i++){const t=Math.hypot(tx-x,ty-y)/spd;tx=e.x+e.vx*t;ty=e.y+e.vy*t}return Math.atan2(ty-y,tx-x)}
@@ -751,8 +751,8 @@ function update(dt){
   // enemies
   for(const e of G.enemies){if(e.dead)continue;
     const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1,def=e.d;
-    if(def.crate){e.flash-=edt;e.pendT-=edt;if(e.pendT<=0)e.pend=0;if(d<e.r+P.r&&!P.dash){const ov=e.r+P.r-d;P.x+=dx/d*ov;P.y+=dy/d*ov}continue}
-    e.flash-=edt;e.orbCd-=edt;e.ph+=edt;e.pendT-=edt;e.hitT-=edt;if(e.pendT<=0)e.pend=0;if(e.slow>0)e.slow-=edt;if(e.daze>0)e.daze-=edt;if(e.frozen>0)e.frozen-=edt;
+    if(def.crate){e.flash-=edt;e.pendT-=edt;if(e.pendT<=0){e.pend=0;e.pendN=0}if(d<e.r+P.r&&!P.dash){const ov=e.r+P.r-d;P.x+=dx/d*ov;P.y+=dy/d*ov}continue}
+    e.flash-=edt;e.orbCd-=edt;e.ph+=edt;e.pendT-=edt;e.hitT-=edt;if(e.pendT<=0){e.pend=0;e.pendN=0}if(e.slow>0)e.slow-=edt;if(e.daze>0)e.daze-=edt;if(e.frozen>0)e.frozen-=edt;
     const dz=e.daze>0;let vx=0,vy=0;
     if(e.stun>0)e.stun-=edt;
     else if(def.boss)bossAI(e,edt*(dz?.5:1),dx,dy,d);
