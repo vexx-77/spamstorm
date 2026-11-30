@@ -70,25 +70,37 @@ const SFX={
 };
 /* procedural music: A minor synthwave loop; intensity rises with bosses; muffled in slow-mo and menus-in-game */
 const MUS={step:0,next:0,timer:null};
-const PROG=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
+
 const mtf=m=>440*Math.pow(2,(m-69)/12);
 function startMusic(){if(MUS.timer||!AC)return;MUS.next=AC.currentTime+.1;MUS.timer=setInterval(schedMusic,40)}
 function mnote(f,t,dur,type,vol,lp){const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=lp;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(fl);fl.connect(g);g.connect(musLP);o.start(t);o.stop(t+dur+.05)}
 function mkick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(musLP);o.start(t);o.stop(t+.22)}
 function mhat(t,v,len){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+(len||.04));s.connect(f);f.connect(g);g.connect(musLP);s.start(t,Math.random()*.5);s.stop(t+.15)}
+const _=null,TR={
+ menu:{bpm:92,A:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],B:[[50,53,57],[52,55,59],[53,57,60],[52,56,59]],bass:[0,_,_,_,_,_,_,_,7,_,_,_,_,_,_,_],arp:[0,1,2,3,2,1,0,1],aw:'sine',av:.035,kick:[],hat:[2,6,10,14],sn:[],lp:1500},
+ L1:{bpm:112,A:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],B:[[53,57,60],[55,59,62],[57,60,64],[52,55,59]],bass:[0,_,0,_,0,_,12,_,0,_,0,_,0,_,12,_],arp:[0,1,2,1,0,2,1,2],aw:'square',av:.03,kick:[0,4,8,12],hat:[2,6,10,14],sn:[],lp:1900},
+ L2:{bpm:120,A:[[50,53,57],[55,59,62],[50,53,57],[48,52,55]],B:[[53,57,60],[52,55,59],[50,53,57],[45,49,52]],bass:[0,_,_,0,_,_,12,_,_,0,_,_,10,_,7,_],arp:[0,2,1,3,0,2,3,1],aw:'square',av:.028,kick:[0,6,8,14],hat:[2,4,6,10,12,14],sn:[4,12],lp:2200},
+ L3:{bpm:100,A:[[52,55,59],[53,57,60],[52,55,59],[50,53,57]],B:[[48,52,55],[47,50,54],[45,48,52],[47,51,54]],bass:[0,_,_,_,_,_,_,1,0,_,_,_,_,_,_,_],arp:[0,_,2,_,1,_,3,2],aw:'triangle',av:.045,kick:[0,10],hat:[4,12],sn:[8],lp:1600},
+ L4:{bpm:138,A:[[48,51,55],[48,51,55],[44,48,51],[46,50,53]],B:[[41,44,48],[43,46,50],[44,48,51],[43,47,50]],bass:[0,0,12,0,0,12,0,0,0,0,12,0,10,0,7,0],arp:[0,1,2,3,0,1,2,3],aw:'sawtooth',av:.022,kick:[0,4,8,12],hat:[1,2,3,5,6,7,9,10,11,13,14,15],sn:[4,12],lp:2600},
+ L5:{bpm:126,A:[[47,50,54],[43,47,50],[45,48,52],[42,46,49]],B:[[40,43,47],[42,45,49],[43,47,50],[42,46,49]],bass:[0,_,_,0,_,_,0,_,_,_,0,_,1,_,_,_],arp:[3,2,0,1,3,2,1,0],aw:'square',av:.026,kick:[0,3,8,11],hat:[2,6,10,14],sn:[4,12],lp:1700},
+ boss:{bpm:150,A:[[45,48,52],[46,49,53],[45,48,52],[44,47,51]],B:[[41,45,48],[43,46,50],[44,47,51],[40,44,47]],bass:[0,0,0,12,0,0,1,0,0,0,0,12,0,1,0,13],arp:[0,1,2,3,2,1,3,0],aw:'sawtooth',av:.025,kick:[0,2,4,6,8,10,12,14],hat:[1,3,5,7,9,11,13,15],sn:[4,12],lp:3000}};
+MUS.tr='menu';MUS.loop=0;
+function wantTrack(){const inGame=state==='play'||state==='levelup'||state==='pause';if(!inGame||!G)return'menu';if(G.main)return'boss';return'L'+(G.stage||1)}
+function msnare(t){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type='bandpass';f.frequency.value=1800;f.Q.value=.7;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);s.connect(f);f.connect(g);g.connect(musLP);s.start(t,Math.random()*.5);s.stop(t+.16)}
 function schedMusic(){if(!AC||AC.state!=='running')return;
   const muff=state==='pause'||state==='levelup'||(G&&G.od>0);musLP.frequency.setTargetAtTime(muff?700:12000,AC.currentTime,.15);
-  const spb=60/112/4;if(MUS.next<AC.currentTime-.05){const spb0=60/112/4;while(MUS.next<AC.currentTime+.05){MUS.next+=spb0;MUS.step=(MUS.step+1)%64}}while(MUS.next<AC.currentTime+.6){if(S.set.music>0&&!document.hidden)playStep(MUS.step,MUS.next,spb);MUS.next+=spb;MUS.step=(MUS.step+1)%64}}
+  const spb=()=>60/TR[MUS.tr].bpm/4;if(MUS.next<AC.currentTime-.05){while(MUS.next<AC.currentTime+.05){MUS.next+=spb();MUS.step=(MUS.step+1)%64}}
+  while(MUS.next<AC.currentTime+.6){const w=wantTrack();if(w!==MUS.tr&&(MUS.step%16===0)){MUS.tr=w;MUS.step=0;MUS.loop=0}
+    if(S.set.music>0&&!document.hidden)playStep(MUS.step,MUS.next,spb());MUS.next+=spb();MUS.step=(MUS.step+1)%64;if(MUS.step===0)MUS.loop++}}
 function playStep(s,t,spb){
-  const bar=Math.floor(s/16),st=s%16,ch=PROG[bar],inGame=state==='play'||state==='levelup'||state==='pause';
-  const intense=inGame&&G&&(G.main||G.minis.length);
-  if(inGame&&st%4===0)mkick(t);
-  if(st%4===2)mhat(t,.05);if(intense&&st%2===1)mhat(t,.025);
-  if(intense&&(st===4||st===12))mhat(t,.12,.12);
-  if(st%2===0)mnote(mtf(ch[0]-24+(st%8===6?12:0)),t,spb*1.8,'sawtooth',inGame?.11:.07,inGame?600:400);
-  const arp=[0,1,2,1,0,2,1,2];mnote(mtf(ch[arp[st%8]]+12+(intense&&st>=8?12:0)),t,spb*.9,'square',.03,1900);
-  if(st===0)for(const n of ch)mnote(mtf(n),t,spb*16,'sawtooth',.022,900);
+  const T=TR[MUS.tr],bar=Math.floor(s/16),st=s%16,ch=(MUS.loop%2?T.B:T.A)[bar],inGame=MUS.tr!=='menu';
+  const intense=inGame&&G&&G.minis&&G.minis.length;
+  if(T.kick.includes(st))mkick(t);if(T.hat.includes(st))mhat(t,.045);if(intense&&st%2===1)mhat(t,.02);if(T.sn.includes(st))msnare(t);
+  const bo=T.bass[st];if(bo!=null)mnote(mtf(ch[0]-24+bo),t,spb*1.7,'sawtooth',inGame?.11:.07,inGame?650:420);
+  const ai=T.arp[st%8];if(ai!=null){const n=ai>2?ch[ai-3]+12:ch[ai];mnote(mtf(n+12+(intense&&st>=8?12:0)),t,spb*.9,T.aw,T.av,T.lp)}
+  if(st===0)for(const n of ch)mnote(mtf(n),t,spb*16,'sawtooth',.02,900);
+  if(MUS.loop%4===3&&st%4===0&&bar===3)mnote(mtf(ch[2]+24),t,spb*2,'triangle',.03,2500);
 }
 /* ---------- DEFINITIONS ---------- */
 const PERM=[
@@ -1309,5 +1321,5 @@ function frame(now){try{pollPad()}catch(e){}if(S.set.cap&&now-last<1000/S.set.ca
   }catch(err){console.error(err)}
   requestAnimationFrame(frame)}
 renderMenu();show('menu');requestAnimationFrame(frame);
-window.__dbg={xp:v=>gainXp(v),hurt:(d)=>hurtPlayer(d),openSettings:f=>openSettings(f),pb:()=>PB,setTab:t=>{bindTab=t;renderBinds()},get dyn(){return [dynDPR,ftEma,dynT,DPR,S.set.res]},render:()=>render(1/60),keys,pick:i=>{const c=curChoices[i||0];if(c){applyChoice(c);G.pending--;afterPick()}},spawn:(...a)=>spawn(...a),get G(){return G},start:startRun,get state(){return state},update:dt=>update(dt),summon:summonBoss,ult:fireUlt,skill:useSkill,chest:openChest,bar:()=>buildSkillBar()};
+window.__dbg={mus:()=>MUS.tr+":"+MUS.loop,xp:v=>gainXp(v),hurt:(d)=>hurtPlayer(d),openSettings:f=>openSettings(f),pb:()=>PB,setTab:t=>{bindTab=t;renderBinds()},get dyn(){return [dynDPR,ftEma,dynT,DPR,S.set.res]},render:()=>render(1/60),keys,pick:i=>{const c=curChoices[i||0];if(c){applyChoice(c);G.pending--;afterPick()}},spawn:(...a)=>spawn(...a),get G(){return G},start:startRun,get state(){return state},update:dt=>update(dt),summon:summonBoss,ult:fireUlt,skill:useSkill,chest:openChest,bar:()=>buildSkillBar()};
 })();
